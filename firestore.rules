@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'itramjanislam@gmail.com' ||
+        request.auth.token.email == 'official.ramjanislam@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSectionId(sectionId) {
+      return sectionId in [
+        'site',
+        'hero',
+        'about',
+        'services',
+        'skills',
+        'portfolio',
+        'experience',
+        'testimonials',
+        'contact'
+      ];
+    }
+
+    // Validation Blueprint: SiteSection
+    function isValidSiteSection(data, sectionId) {
+      return data.keys().hasAll(['sectionId', 'isPublic', 'data', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['sectionId', 'isPublic', 'data', 'updatedBy', 'updatedAt'])
+        && data.sectionId is string
+        && data.sectionId.size() >= 2
+        && data.sectionId.size() <= 32
+        && data.sectionId.matches('^[a-z]+$')
+        && data.sectionId == sectionId
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.data is map
+        && data.data.keys().size() >= 1
+        && data.data.keys().size() <= 40
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Inquiry (shared for create & update)
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'refCode', 'name', 'email', 'service', 'budget', 'brief', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'refCode', 'name', 'email', 'service', 'budget', 'brief', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.refCode is string
+        && data.refCode.size() >= 4
+        && data.refCode.size() <= 24
+        && data.refCode.matches('^INQ-[0-9A-Za-z_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && data['service'] is string
+        && data['service'].size() >= 2
+        && data['service'].size() <= 80
+        && data.budget is string
+        && data.budget.size() >= 2
+        && data.budget.size() <= 120
+        && data.brief is string
+        && data.brief.size() >= 15
+        && data.brief.size() <= 2000
+        && data.status is string
+        && data.status.size() >= 3
+        && data.status.size() <= 16
+        && data.status in ['new', 'replied', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection 1: Publicly readable, Admin-editable Portfolio Sections
+    match /site_sections/{sectionId} {
+      allow get: if isValidId(sectionId) && isValidSectionId(sectionId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(sectionId)
+        && isValidSectionId(sectionId)
+        && isValidSiteSection(incoming(), sectionId)
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerified()
+        && isValidId(sectionId)
+        && isValidSectionId(sectionId)
+        && isValidSiteSection(incoming(), sectionId)
+        && incoming().sectionId == existing().sectionId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['data', 'updatedBy', 'updatedAt', 'isPublic'])
+        && isAdmin();
+
+      allow delete: if isVerified()
+        && isValidId(sectionId)
+        && isValidSectionId(sectionId)
+        && isAdmin();
+    }
+
+    // Collection 2: Client Inquiries (PII Isolated - Admin Read/Manage, Public Validated Create)
+    match /inquiries/{inquiryId} {
+      allow get: if isVerified() && isValidId(inquiryId) && isAdmin();
+      allow list: if isVerified() && existing().status in ['new', 'replied', 'archived'] && isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().refCode == existing().refCode
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming()['service'] == existing()['service']
+        && incoming().budget == existing().budget
+        && incoming().brief == existing().brief
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isAdmin();
+
+      allow delete: if isVerified() && isValidId(inquiryId) && isAdmin();
+    }
+
+    // Collection 3: Restricted Admin Lookup Table (No Client Writes or Listing)
+    match /admins/{adminUid} {
+      allow get: if isVerified() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

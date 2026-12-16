@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "SiteSection": {
+      "title": "SiteSection",
+      "description": "Stores editable content for a single named section of Sayed Ramjan Islam's business portfolio website.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "description": "Unique identifier of the website section.",
+          "enum": [
+            "site",
+            "hero",
+            "about",
+            "services",
+            "skills",
+            "portfolio",
+            "experience",
+            "testimonials",
+            "contact"
+          ],
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-z]+$"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Marks the section document as publicly readable by website visitors."
+        },
+        "data": {
+          "type": "object",
+          "description": "Structured section content payload using native Firestore maps and lists."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the authenticated admin who last published this section.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": ["sectionId", "isPublic", "data", "updatedBy", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A project quote inquiry submitted by a prospective client through the portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "description": "Short reference identifier shown to the client.",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^INQ-[0-9A-Za-z_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the prospective client.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address of the prospective client.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "service": {
+          "type": "string",
+          "description": "Selected web service category.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "budget": {
+          "type": "string",
+          "description": "Estimated budget tier selected by the client.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "brief": {
+          "type": "string",
+          "description": "Client project description and timeline.",
+          "minLength": 15,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Admin workflow status for tracking follow-up.",
+          "enum": ["new", "replied", "archived"],
+          "minLength": 3,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was last updated."
+        }
+      },
+      "required": [
+        "refCode",
+        "name",
+        "email",
+        "service",
+        "budget",
+        "brief",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Server-provisioned allowlist entry granting admin privileges for managing portfolio content.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the admin user.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Role designation.",
+          "enum": ["admin"],
+          "minLength": 5,
+          "maxLength": 16
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/site_sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/SiteSection" },
+      "description": "Publicly readable, admin-writable editable content for each section of the portfolio website."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor-submitted project inquiries containing PII; publicly creatable with strict validation, readable and manageable strictly by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Restricted admin membership lookup table; non-writable from clients."
+    }
+  }
+}
