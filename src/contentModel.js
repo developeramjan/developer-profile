@@ -488,6 +488,7 @@ export function sanitizeUrl(url, fallback = '') {
   if (typeof url !== 'string') return fallback;
   const trimmed = url.trim();
   if (!trimmed) return '';
+  if (trimmed.startsWith('//')) return fallback;
   if (
     trimmed.startsWith('https://') ||
     trimmed.startsWith('http://') ||
@@ -496,7 +497,9 @@ export function sanitizeUrl(url, fallback = '') {
     trimmed.startsWith('/') ||
     trimmed.startsWith('#') ||
     trimmed.startsWith('mailto:') ||
-    trimmed.startsWith('data:image/')
+    trimmed.startsWith('data:image/png;') ||
+    trimmed.startsWith('data:image/jpeg;') ||
+    trimmed.startsWith('data:image/webp;')
   ) {
     return trimmed.slice(0, 260000);
   }

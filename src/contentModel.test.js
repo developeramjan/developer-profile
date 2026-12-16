@@ -21,6 +21,8 @@ test('DEFAULT_SITE_CONTENT includes all 9 canonical editable sections', () => {
 test('sanitizeUrl blocks unsafe protocols and allows safe URLs and data images', () => {
   assert.equal(sanitizeUrl('javascript:alert(1)', '/fallback.png'), '/fallback.png');
   assert.equal(sanitizeUrl('vbscript:msgbox(1)', ''), '');
+  assert.equal(sanitizeUrl('//evil.example/payload.js', ''), '');
+  assert.equal(sanitizeUrl('data:image/svg+xml,<svg onload=alert(1)>', ''), '');
   assert.equal(sanitizeUrl('https://example.com/work', ''), 'https://example.com/work');
   assert.equal(sanitizeUrl('/assets/aistudio/photo.png', ''), '/assets/aistudio/photo.png');
   assert.equal(
