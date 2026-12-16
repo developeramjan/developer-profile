@@ -11,6 +11,7 @@ import {
   mapProjectToService,
   validateInquiryForm,
 } from './logic.js';
+import { BANGLA_SITE_CONTENT, UI_STRINGS } from './contentBn.js';
 
 test('formatLiveClock formats UTC timestamps accurately for Asia/Dhaka (UTC+6)', () => {
   const morningDhaka = formatLiveClock(new Date('2026-06-15T00:05:09Z'), 'Asia/Dhaka');
@@ -77,4 +78,26 @@ test('validateInquiryForm catches missing/invalid fields and accepts valid submi
     brief: 'We need a fast corporate WordPress website with clear service pages.',
   });
   assert.equal(hasValidationErrors(valid), false);
+});
+
+test('Bangla filtering, service mapping, and validation work seamlessly', () => {
+  const bnPortfolio = BANGLA_SITE_CONTENT.portfolio.items;
+  assert.equal(filterPortfolioItems(bnPortfolio, 'সব', 'সব').length, 6);
+  assert.equal(filterPortfolioItems(bnPortfolio, 'ই-কমার্স', 'সব').length, 1);
+
+  const bnSkills = BANGLA_SITE_CONTENT.skills.items;
+  assert.equal(filterSkills(bnSkills, 'সব', 'সব').length, 8);
+  assert.equal(filterSkills(bnSkills, 'ফ্রন্ট-এন্ড', 'সব').length, 4);
+
+  const bnServices = BANGLA_SITE_CONTENT.services.items;
+  assert.equal(mapProjectToService(bnPortfolio[0], bnServices), 'শপিফাই');
+  assert.equal(mapProjectToService(bnPortfolio[5], bnServices), 'ডিজিটাল মার্কেটিং');
+
+  const bnErrors = validateInquiryForm(
+    { name: 'ক', email: 'bad', service: '', brief: 'ছোট' },
+    UI_STRINGS.bn.validation
+  );
+  assert.equal(bnErrors.name, UI_STRINGS.bn.validation.nameRequired);
+  assert.equal(bnErrors.email, UI_STRINGS.bn.validation.emailInvalid);
+  assert.equal(bnErrors.brief, UI_STRINGS.bn.validation.briefRequired);
 });

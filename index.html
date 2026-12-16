@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./src/style.css" />
@@ -40,14 +40,18 @@
         <a href="#top" id="brand-wordmark" class="brand-wordmark">SAYED RAMJAN ISLAM</a>
 
         <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="#about" class="nav-link">About</a>
-          <a href="#services" class="nav-link">Services</a>
-          <a href="#skills" class="nav-link">Skills</a>
-          <a href="#portfolio" class="nav-link">Portfolio</a>
-          <a href="#experience" class="nav-link">Experience</a>
+          <a href="#about" class="nav-link" data-nav-key="about">About</a>
+          <a href="#services" class="nav-link" data-nav-key="services">Services</a>
+          <a href="#skills" class="nav-link" data-nav-key="skills">Skills</a>
+          <a href="#portfolio" class="nav-link" data-nav-key="portfolio">Portfolio</a>
+          <a href="#experience" class="nav-link" data-nav-key="experience">Experience</a>
         </nav>
 
         <div class="header-actions">
+          <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+          </div>
           <a href="#contact" id="header-cta-desktop" class="btn btn--primary btn--sm header-cta-desktop">Hire Me</a>
           <button
             type="button"
@@ -68,11 +72,11 @@
 
       <nav id="mobile-nav-drawer" class="mobile-nav" aria-label="Mobile navigation">
         <ul class="mobile-nav-list">
-          <li><a href="#about" class="mobile-nav-link">About</a></li>
-          <li><a href="#services" class="mobile-nav-link">Services</a></li>
-          <li><a href="#skills" class="mobile-nav-link">Skills</a></li>
-          <li><a href="#portfolio" class="mobile-nav-link">Portfolio</a></li>
-          <li><a href="#experience" class="mobile-nav-link">Experience</a></li>
+          <li><a href="#about" class="mobile-nav-link" data-nav-key="about">About</a></li>
+          <li><a href="#services" class="mobile-nav-link" data-nav-key="services">Services</a></li>
+          <li><a href="#skills" class="mobile-nav-link" data-nav-key="skills">Skills</a></li>
+          <li><a href="#portfolio" class="mobile-nav-link" data-nav-key="portfolio">Portfolio</a></li>
+          <li><a href="#experience" class="mobile-nav-link" data-nav-key="experience">Experience</a></li>
         </ul>
         <div class="mobile-nav-cta">
           <a href="#contact" id="mobile-nav-cta-btn" class="btn btn--primary">Hire Me</a>
@@ -249,15 +253,17 @@
 
               <dl class="spec-list">
                 <div class="spec-row">
-                  <dt>Email</dt>
+                  <dt id="about-label-email">Email</dt>
                   <dd class="spec-email-wrap">
                     <a id="about-email-link" href="mailto:official.ramjanislam@gmail.com">
                       official.ramjanislam@gmail.com
                     </a>
                     <button
                       type="button"
+                      id="about-copy-btn"
                       class="copy-btn"
                       data-copy-email
+                      data-copy-variant="long"
                       data-default-label="Copy Email"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -270,17 +276,17 @@
                 </div>
 
                 <div class="spec-row">
-                  <dt>Location</dt>
+                  <dt id="about-label-location">Location</dt>
                   <dd id="about-location">Khulna, Bangladesh</dd>
                 </div>
 
                 <div class="spec-row">
-                  <dt>Core Stack</dt>
+                  <dt id="about-label-core-stack">Core Stack</dt>
                   <dd id="about-core-stack">WordPress · Shopify · Wix · PHP &amp; MySQL · HTML5 / CSS3 / JS</dd>
                 </div>
 
                 <div class="spec-row">
-                  <dt>Availability</dt>
+                  <dt id="about-label-availability">Availability</dt>
                   <dd id="about-availability">Available for freelance &amp; business projects · Replies within 4 hours</dd>
                 </div>
               </dl>
@@ -770,15 +776,17 @@
 
               <div class="contact-channels">
                 <div>
-                  <div class="channel-label">Direct Email</div>
+                  <div id="contact-label-direct-email" class="channel-label">Direct Email</div>
                   <div class="channel-inline">
                     <a id="contact-email-link" href="mailto:official.ramjanislam@gmail.com" class="channel-value">
                       official.ramjanislam@gmail.com
                     </a>
                     <button
                       type="button"
+                      id="contact-copy-btn"
                       class="copy-btn"
                       data-copy-email
+                      data-copy-variant="short"
                       data-default-label="Copy"
                     >
                       <span data-copy-label>Copy</span>
@@ -787,7 +795,7 @@
                 </div>
 
                 <div>
-                  <div class="channel-label">Hire via Upwork</div>
+                  <div id="contact-label-upwork" class="channel-label">Hire via Upwork</div>
                   <div class="channel-inline">
                     <a
                       id="contact-upwork-link"
@@ -803,12 +811,12 @@
                 </div>
 
                 <div>
-                  <div class="channel-label">Location &amp; Hours</div>
+                  <div id="contact-label-location" class="channel-label">Location &amp; Hours</div>
                   <div id="contact-location-hours" class="channel-value">Khulna, Bangladesh · Replies within 4 business hours</div>
                 </div>
 
                 <div>
-                  <div class="channel-label">Social Profiles</div>
+                  <div id="contact-label-socials" class="channel-label">Social Profiles</div>
                   <div id="contact-socials" class="channel-socials">
                     <a href="https://www.linkedin.com/in/developeramjan/" target="_blank" rel="noopener noreferrer" class="social-link">LinkedIn</a>
                     <a href="https://www.facebook.com/developeramjan" target="_blank" rel="noopener noreferrer" class="social-link">Facebook</a>
@@ -836,7 +844,7 @@
 
                 <div class="form-row-2">
                   <div class="field-group">
-                    <label for="inquiry-name" class="field-label">Your Name *</label>
+                    <label id="label-inquiry-name" for="inquiry-name" class="field-label">Your Name *</label>
                     <input
                       id="inquiry-name"
                       name="name"
@@ -850,7 +858,7 @@
                   </div>
 
                   <div class="field-group">
-                    <label for="inquiry-email" class="field-label">Email Address *</label>
+                    <label id="label-inquiry-email" for="inquiry-email" class="field-label">Email Address *</label>
                     <input
                       id="inquiry-email"
                       name="email"
@@ -866,7 +874,7 @@
 
                 <div class="form-row-2">
                   <div class="field-group">
-                    <label for="inquiry-service" class="field-label">Service Needed *</label>
+                    <label id="label-inquiry-service" for="inquiry-service" class="field-label">Service Needed *</label>
                     <select id="inquiry-service" name="service" class="field-input">
                       <option value="Web Development">Web Development</option>
                       <option value="Web Design">Web Design</option>
@@ -878,7 +886,7 @@
                   </div>
 
                   <div class="field-group">
-                    <label for="inquiry-budget" class="field-label">Estimated Budget</label>
+                    <label id="label-inquiry-budget" for="inquiry-budget" class="field-label">Estimated Budget</label>
                     <select id="inquiry-budget" name="budget" class="field-input">
                       <option value="Under $500 (Starter Business Site)">Under $500 (Starter Business Site)</option>
                       <option value="$500 – $1,500 (Custom WordPress / Shopify / Wix)" selected>$500 – $1,500 (Custom WordPress / Shopify / Wix)</option>
@@ -889,7 +897,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label for="inquiry-brief" class="field-label">Project Brief *</label>
+                  <label id="label-inquiry-brief" for="inquiry-brief" class="field-label">Project Brief *</label>
                   <textarea
                     id="inquiry-brief"
                     name="brief"
@@ -903,7 +911,7 @@
 
                 <div>
                   <button type="submit" class="btn btn--primary">
-                    <span>Send Project Inquiry</span>
+                    <span id="inquiry-submit-label">Send Project Inquiry</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M5 12h14" />
                       <path d="m12 5 7 7-7 7" />
@@ -919,20 +927,20 @@
                     <path d="m9 11 3 3L22 4" />
                   </svg>
                 </div>
-                <h3 class="confirmation-title">Project inquiry received</h3>
+                <h3 id="confirm-title" class="confirmation-title">Project inquiry received</h3>
                 <p id="confirm-copy" class="confirmation-copy"></p>
 
                 <dl class="confirmation-dl">
                   <div>
-                    <dt>Service</dt>
+                    <dt id="confirm-label-service">Service</dt>
                     <dd id="confirm-service"></dd>
                   </div>
                   <div>
-                    <dt>Budget Range</dt>
+                    <dt id="confirm-label-budget">Budget Range</dt>
                     <dd id="confirm-budget"></dd>
                   </div>
                   <div>
-                    <dt>Project Brief</dt>
+                    <dt id="confirm-label-brief">Project Brief</dt>
                     <dd id="confirm-brief"></dd>
                   </div>
                 </dl>
@@ -985,26 +993,26 @@
 
           <div class="modal-facts">
             <div>
-              <div class="modal-fact-label">Platform &amp; Stack</div>
+              <div id="modal-label-platform" class="modal-fact-label">Platform &amp; Stack</div>
               <div id="modal-platform" class="modal-fact-val"></div>
             </div>
             <div>
-              <div class="modal-fact-label">Client</div>
+              <div id="modal-label-client" class="modal-fact-label">Client</div>
               <div id="modal-client" class="modal-fact-val"></div>
             </div>
             <div>
-              <div class="modal-fact-label">Measured Outcome</div>
+              <div id="modal-label-outcome" class="modal-fact-label">Measured Outcome</div>
               <div id="modal-outcome" class="modal-fact-val modal-fact-val--accent tabular"></div>
             </div>
           </div>
 
           <div class="modal-story">
             <div>
-              <h4>The Challenge</h4>
+              <h4 id="modal-heading-challenge">The Challenge</h4>
               <p id="modal-challenge"></p>
             </div>
             <div>
-              <h4>The Solution</h4>
+              <h4 id="modal-heading-solution">The Solution</h4>
               <p id="modal-solution"></p>
             </div>
           </div>
@@ -1012,7 +1020,7 @@
           <div class="modal-footer">
             <div id="modal-deliverables" class="modal-deliverables"></div>
             <button type="button" id="modal-similar-btn" class="btn btn--primary btn--sm">
-              <span>Build a Similar Project</span>
+              <span id="modal-similar-label">Build a Similar Project</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
           </div>
@@ -1033,12 +1041,12 @@
           </div>
 
           <nav class="footer-nav" aria-label="Footer navigation">
-            <a href="#about">About</a>
-            <a href="#services">Services</a>
-            <a href="#skills">Skills</a>
-            <a href="#portfolio">Portfolio</a>
-            <a href="#experience">Experience</a>
-            <a href="#contact">Contact</a>
+            <a href="#about" data-nav-key="about">About</a>
+            <a href="#services" data-nav-key="services">Services</a>
+            <a href="#skills" data-nav-key="skills">Skills</a>
+            <a href="#portfolio" data-nav-key="portfolio">Portfolio</a>
+            <a href="#experience" data-nav-key="experience">Experience</a>
+            <a href="#contact" data-nav-key="contact">Contact</a>
           </nav>
         </div>
 
@@ -1053,7 +1061,7 @@
               <a href="https://www.instagram.com/developeramjan" target="_blank" rel="noopener noreferrer">Instagram</a>
               <a href="https://www.linkedin.com/in/developeramjan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </div>
-            <a href="#top" class="back-to-top" aria-label="Back to top">
+            <a id="back-to-top-link" href="#top" class="back-to-top" aria-label="Back to top">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m18 15-6-6-6 6" />
               </svg>

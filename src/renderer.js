@@ -1,5 +1,6 @@
 import { filterPortfolioItems, filterSkills } from './logic.js';
 import { sanitizeUrl } from './contentModel.js';
+import { getUiStrings, toBanglaDigits } from './contentBn.js';
 
 export function escapeHtml(text) {
   return String(text ?? '')
@@ -128,8 +129,98 @@ export function renderSiteMeta(site) {
   setText('mobile-nav-cta-btn', site.headerCtaLabel);
 }
 
-export function renderHeroSection(hero, contact) {
+export function renderUiChrome(lang = 'en') {
+  const ui = getUiStrings(lang);
+
+  document.querySelectorAll('[data-nav-key]').forEach((el) => {
+    const key = el.getAttribute('data-nav-key');
+    if (key && ui.nav[key]) {
+      el.textContent = ui.nav[key];
+    }
+  });
+
+  document.querySelectorAll('#lang-switcher [data-lang]').forEach((btn) => {
+    const btnLang = btn.getAttribute('data-lang');
+    const isActive = btnLang === lang;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  setText('about-label-email', ui.aboutLabels.email);
+  setText('about-label-location', ui.aboutLabels.location);
+  setText('about-label-core-stack', ui.aboutLabels.coreStack);
+  setText('about-label-availability', ui.aboutLabels.availability);
+
+  document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+    const variant = btn.getAttribute('data-copy-variant');
+    const defaultLabel = variant === 'short' ? ui.aboutLabels.copyShort : ui.aboutLabels.copyEmail;
+    btn.setAttribute('data-default-label', defaultLabel);
+    const labelSpan = btn.querySelector('[data-copy-label]');
+    if (labelSpan && !btn.classList.contains('is-copied')) {
+      labelSpan.textContent = defaultLabel;
+    }
+  });
+
+  setText('contact-label-direct-email', ui.contactLabels.directEmail);
+  setText('contact-label-upwork', ui.contactLabels.hireUpwork);
+  setText('contact-label-location', ui.contactLabels.locationHours);
+  setText('contact-label-socials', ui.contactLabels.socialProfiles);
+
+  setText('label-inquiry-name', ui.contactLabels.nameLabel);
+  setText('label-inquiry-email', ui.contactLabels.emailLabel);
+  setText('label-inquiry-service', ui.contactLabels.serviceLabel);
+  setText('label-inquiry-budget', ui.contactLabels.budgetLabel);
+  setText('label-inquiry-brief', ui.contactLabels.briefLabel);
+  setText('inquiry-submit-label', ui.contactLabels.submitBtn);
+
+  const nameInput = document.getElementById('inquiry-name');
+  if (nameInput instanceof HTMLInputElement) nameInput.placeholder = ui.contactLabels.namePlaceholder;
+  const emailInput = document.getElementById('inquiry-email');
+  if (emailInput instanceof HTMLInputElement) emailInput.placeholder = ui.contactLabels.emailPlaceholder;
+  const briefInput = document.getElementById('inquiry-brief');
+  if (briefInput instanceof HTMLTextAreaElement) briefInput.placeholder = ui.contactLabels.briefPlaceholder;
+
+  setText('confirm-title', ui.contactLabels.confirmTitle);
+  setText('confirm-label-service', ui.contactLabels.confirmService);
+  setText('confirm-label-budget', ui.contactLabels.confirmBudget);
+  setText('confirm-label-brief', ui.contactLabels.confirmBrief);
+  setText('send-another-btn', ui.contactLabels.sendAnotherBtn);
+  setText('confirm-email-link', ui.contactLabels.openEmailBtn);
+
+  setText('modal-label-platform', ui.modal.platformLabel);
+  setText('modal-label-client', ui.modal.clientLabel);
+  setText('modal-label-outcome', ui.modal.outcomeLabel);
+  setText('modal-heading-challenge', ui.modal.challengeHeading);
+  setText('modal-heading-solution', ui.modal.solutionHeading);
+  setText('modal-similar-label', ui.modal.similarBtn);
+
+  const prevBtn = document.getElementById('modal-prev');
+  if (prevBtn) prevBtn.setAttribute('aria-label', ui.prevProjectAria);
+  const nextBtn = document.getElementById('modal-next');
+  if (nextBtn) nextBtn.setAttribute('aria-label', ui.nextProjectAria);
+  const closeBtn = document.getElementById('modal-close');
+  if (closeBtn) closeBtn.setAttribute('aria-label', ui.closeModalAria);
+
+  const backToTop = document.getElementById('back-to-top-link');
+  if (backToTop) backToTop.setAttribute('aria-label', ui.backToTopAria);
+
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileNav = document.getElementById('mobile-nav-drawer');
+  if (menuBtn) {
+    const isOpen = mobileNav?.classList.contains('is-open');
+    menuBtn.setAttribute('aria-label', isOpen ? ui.menuCloseAria : ui.menuOpenAria);
+  }
+
+  const yearEl = document.getElementById('copyright-year');
+  if (yearEl) {
+    const yearStr = String(new Date().getFullYear());
+    yearEl.textContent = lang === 'bn' ? toBanglaDigits(yearStr) : yearStr;
+  }
+}
+
+export function renderHeroSection(hero, contact, lang = 'en') {
   if (!hero) return;
+  const ui = getUiStrings(lang);
   setText('hero-location', hero.location);
   setText('hero-clock-label', hero.clockLabel);
   setText('hero-clock-tz', hero.timezoneAbbr);
@@ -179,7 +270,7 @@ export function renderHeroSection(hero, contact) {
         )}</span></a>`
       );
     }
-    socialBar.innerHTML = `<span class="hero-social-label">Connect:</span>${links.join('')}`;
+    socialBar.innerHTML = `<span class="hero-social-label">${escapeHtml(ui.connectLabel)}</span>${links.join('')}`;
   }
 
   const heroImg = document.getElementById('hero-image');
@@ -250,8 +341,9 @@ export function renderAboutSection(about, contact) {
   setText('about-secondary-link', about.secondaryLinkLabel);
 }
 
-export function renderServicesSection(services, onRequestService) {
+export function renderServicesSection(services, onRequestService, lang = 'en') {
   if (!services) return;
+  const ui = getUiStrings(lang);
   setText('services-kicker', services.kicker);
   const titleEl = document.getElementById('services-title');
   if (titleEl) {
@@ -284,7 +376,7 @@ export function renderServicesSection(services, onRequestService) {
             }
           </div>
           <button type="button" class="service-cta" data-request-service="${escapeHtml(srv.title)}">
-            <span>Request ${escapeHtml(srv.title)}</span>
+            <span>${escapeHtml(ui.requestServicePrefix)} ${escapeHtml(srv.title)}</span>
             ${ARROW_RIGHT_SVG}
           </button>
         </article>
@@ -313,8 +405,11 @@ export function renderServicesSection(services, onRequestService) {
   }
 }
 
-export function renderSkillsSection(skills, activeCategory, onSelectCategory) {
+export function renderSkillsSection(skills, activeCategory, onSelectCategory, lang = 'en') {
   if (!skills) return;
+  const ui = getUiStrings(lang);
+  const allLabel = ui.allFilter;
+
   setText('skills-kicker', skills.kicker);
   const titleEl = document.getElementById('skills-title');
   if (titleEl) {
@@ -325,8 +420,8 @@ export function renderSkillsSection(skills, activeCategory, onSelectCategory) {
   setText('skills-desc', skills.description);
 
   const items = Array.isArray(skills.items) ? skills.items : [];
-  const categories = ['All', ...Array.from(new Set(items.map((s) => s.category).filter(Boolean)))];
-  const resolvedCategory = categories.includes(activeCategory) ? activeCategory : 'All';
+  const categories = [allLabel, ...Array.from(new Set(items.map((s) => s.category).filter(Boolean)))];
+  const resolvedCategory = categories.includes(activeCategory) ? activeCategory : allLabel;
 
   const filterBar = document.getElementById('skills-filter-bar');
   if (filterBar) {
@@ -345,7 +440,7 @@ export function renderSkillsSection(skills, activeCategory, onSelectCategory) {
 
     filterBar.querySelectorAll('[data-skill-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const cat = btn.getAttribute('data-skill-filter') || 'All';
+        const cat = btn.getAttribute('data-skill-filter') || allLabel;
         if (onSelectCategory) onSelectCategory(cat);
       });
     });
@@ -354,17 +449,18 @@ export function renderSkillsSection(skills, activeCategory, onSelectCategory) {
   const container = document.getElementById('skills-grid');
   if (!container) return;
 
-  const list = filterSkills(items, resolvedCategory);
+  const list = filterSkills(items, resolvedCategory, allLabel);
   container.innerHTML = list
-    .map(
-      (skill) => `
+    .map((skill) => {
+      const pctText = lang === 'bn' ? `${toBanglaDigits(skill.level)}%` : `${skill.level}%`;
+      return `
       <div class="skill-item">
         <div class="skill-row-head">
           <div>
             <span class="skill-name">${escapeHtml(skill.name)}</span>
             <span class="skill-cat">· ${escapeHtml(skill.category)}</span>
           </div>
-          <span class="skill-pct tabular">${skill.level}%</span>
+          <span class="skill-pct tabular">${pctText}</span>
         </div>
         <div
           class="skill-track"
@@ -378,13 +474,16 @@ export function renderSkillsSection(skills, activeCategory, onSelectCategory) {
         </div>
         <p class="skill-note">${escapeHtml(skill.note)}</p>
       </div>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
-export function renderPortfolioSection(portfolio, activeCategory, onSelectCategory, onOpenProject) {
+export function renderPortfolioSection(portfolio, activeCategory, onSelectCategory, onOpenProject, lang = 'en') {
   if (!portfolio) return [];
+  const ui = getUiStrings(lang);
+  const allLabel = ui.allFilter;
+
   setText('portfolio-kicker', portfolio.kicker);
   const titleEl = document.getElementById('portfolio-title');
   if (titleEl) {
@@ -395,8 +494,8 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
   setText('portfolio-desc', portfolio.description);
 
   const items = Array.isArray(portfolio.items) ? portfolio.items : [];
-  const categories = ['All', ...Array.from(new Set(items.map((p) => p.category).filter(Boolean)))];
-  const resolvedCategory = categories.includes(activeCategory) ? activeCategory : 'All';
+  const categories = [allLabel, ...Array.from(new Set(items.map((p) => p.category).filter(Boolean)))];
+  const resolvedCategory = categories.includes(activeCategory) ? activeCategory : allLabel;
 
   const filterBar = document.getElementById('portfolio-filter-bar');
   if (filterBar) {
@@ -415,7 +514,7 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
 
     filterBar.querySelectorAll('[data-portfolio-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const cat = btn.getAttribute('data-portfolio-filter') || 'All';
+        const cat = btn.getAttribute('data-portfolio-filter') || allLabel;
         if (onSelectCategory) onSelectCategory(cat);
       });
     });
@@ -423,8 +522,8 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
 
   const grid = document.getElementById('portfolio-grid');
   const countEl = document.getElementById('portfolio-count');
-  const visible = filterPortfolioItems(items, resolvedCategory);
-  const isAll = resolvedCategory === 'All';
+  const visible = filterPortfolioItems(items, resolvedCategory, allLabel);
+  const isAll = resolvedCategory === allLabel;
 
   if (grid) {
     grid.classList.toggle('is-filtered', !isAll);
@@ -442,7 +541,7 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
               type="button"
               class="portfolio-trigger"
               data-open-project="${idx}"
-              aria-label="View case study for ${escapeHtml(item.title)}"
+              aria-label="${escapeHtml(ui.viewCaseStudyPrefix)} ${escapeHtml(item.title)}"
             >
               <div class="portfolio-media">
                 ${getProjectMediaMarkup(item)}
@@ -463,7 +562,7 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
                   <p class="portfolio-summary">${escapeHtml(item.summary)}</p>
                 </div>
                 <div class="portfolio-outcome tabular">
-                  Outcome: <span>${escapeHtml(item.outcome)}</span>
+                  ${escapeHtml(ui.portfolioOutcomeLabel)} <span>${escapeHtml(item.outcome)}</span>
                 </div>
               </div>
             </button>
@@ -481,7 +580,7 @@ export function renderPortfolioSection(portfolio, activeCategory, onSelectCatego
   }
 
   if (countEl) {
-    countEl.textContent = `Showing ${visible.length} ${visible.length === 1 ? 'project' : 'projects'}`;
+    countEl.textContent = ui.portfolioCount(visible.length);
   }
 
   return visible;

@@ -63,10 +63,72 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[lang="bn"] {
+  --font-display: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
 body {
   margin: 0;
   line-height: 1.6;
   overflow-x: clip;
+}
+
+html[lang="bn"] body {
+  line-height: 1.7;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] .brand-wordmark,
+html[lang="bn"] .hero-title,
+html[lang="bn"] .section--obsidian .section-title,
+html[lang="bn"] .service-title,
+html[lang="bn"] .metric-value,
+html[lang="bn"] .hero-caption-title {
+  letter-spacing: 0;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4 {
+  line-height: 1.26;
+}
+
+html[lang="bn"] .hero-title {
+  line-height: 1.22;
+}
+
+html[lang="bn"] .studio-clock-value,
+html[lang="bn"] .studio-clock-tz,
+html[lang="bn"] .service-num,
+html[lang="bn"] .skill-pct,
+html[lang="bn"] .hero-caption-speed {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+html[lang="bn"] .heading-marker {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 74%,
+    rgba(245, 158, 11, 0.34) 74%,
+    rgba(245, 158, 11, 0.34) 95%,
+    transparent 95%
+  );
+}
+
+html[lang="bn"] .heading-marker--dark {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 75%,
+    rgba(245, 158, 11, 0.42) 75%,
+    rgba(245, 158, 11, 0.42) 96%,
+    transparent 96%
+  );
 }
 
 img,
@@ -300,8 +362,47 @@ p {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.lang-btn[lang="bn"] {
+  font-family: "Hind Siliguri", system-ui, sans-serif;
+  font-size: 0.82rem;
+}
+
+.lang-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.lang-btn.is-active {
+  background-color: var(--text-primary);
+  color: #ffffff;
 }
 
 .mobile-menu-btn {
@@ -1933,6 +2034,19 @@ p {
 
   .container {
     padding-inline: 18px;
+  }
+
+  .header-inner {
+    gap: 12px;
+  }
+
+  .brand-wordmark {
+    font-size: 1rem;
+  }
+
+  .lang-btn {
+    padding: 5px 8px;
+    font-size: 0.75rem;
   }
 
   .primary-nav,

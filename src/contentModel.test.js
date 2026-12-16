@@ -8,6 +8,13 @@ import {
   sanitizeSectionData,
   sanitizeUrl,
 } from './contentModel.js';
+import {
+  BANGLA_SITE_CONTENT,
+  UI_STRINGS,
+  getUiStrings,
+  normalizeLanguage,
+  toBanglaDigits,
+} from './contentBn.js';
 
 test('DEFAULT_SITE_CONTENT includes all 9 canonical editable sections', () => {
   for (const id of SECTION_IDS) {
@@ -83,4 +90,27 @@ test('parseExportedBackup validates JSON payloads cleanly', () => {
 
   assert.throws(() => parseExportedBackup('not-json'), /Invalid JSON/);
   assert.throws(() => parseExportedBackup('{"unknown": {}}'), /No recognizable website sections/);
+});
+
+test('BANGLA_SITE_CONTENT matches DEFAULT_SITE_CONTENT structure and preserves canonical links', () => {
+  for (const id of SECTION_IDS) {
+    assert.ok(BANGLA_SITE_CONTENT[id], `Missing Bangla content for section: ${id}`);
+  }
+  assert.equal(BANGLA_SITE_CONTENT.services.items.length, DEFAULT_SITE_CONTENT.services.items.length);
+  assert.equal(BANGLA_SITE_CONTENT.skills.items.length, DEFAULT_SITE_CONTENT.skills.items.length);
+  assert.equal(BANGLA_SITE_CONTENT.portfolio.items.length, DEFAULT_SITE_CONTENT.portfolio.items.length);
+  assert.equal(BANGLA_SITE_CONTENT.experience.items.length, DEFAULT_SITE_CONTENT.experience.items.length);
+  assert.equal(BANGLA_SITE_CONTENT.testimonials.items.length, DEFAULT_SITE_CONTENT.testimonials.items.length);
+
+  assert.equal(BANGLA_SITE_CONTENT.contact.email, DEFAULT_SITE_CONTENT.contact.email);
+  assert.equal(BANGLA_SITE_CONTENT.contact.linkedinUrl, DEFAULT_SITE_CONTENT.contact.linkedinUrl);
+  assert.equal(BANGLA_SITE_CONTENT.contact.upworkUrl, DEFAULT_SITE_CONTENT.contact.upworkUrl);
+
+  assert.equal(toBanglaDigits('168'), '১৬৮');
+  assert.equal(toBanglaDigits('2026'), '২০২৬');
+  assert.equal(normalizeLanguage('bn'), 'bn');
+  assert.equal(normalizeLanguage('Bangla'), 'bn');
+  assert.equal(normalizeLanguage('en'), 'en');
+  assert.equal(normalizeLanguage('fr'), 'en');
+  assert.equal(getUiStrings('bn').allFilter, UI_STRINGS.bn.allFilter);
 });

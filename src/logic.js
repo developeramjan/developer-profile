@@ -149,15 +149,15 @@ export function formatLiveClock(date, timeZone) {
   };
 }
 
-export function filterPortfolioItems(items, category) {
-  if (!category || category === 'All') {
+export function filterPortfolioItems(items, category, allLabel = 'All') {
+  if (!category || category === 'All' || category === allLabel || category === 'সব') {
     return items;
   }
   return items.filter((item) => item.category === category);
 }
 
-export function filterSkills(skills, category) {
-  if (!category || category === 'All') {
+export function filterSkills(skills, category, allLabel = 'All') {
+  if (!category || category === 'All' || category === allLabel || category === 'সব') {
     return skills;
   }
   return skills.filter((skill) => skill.category === category);
@@ -173,19 +173,55 @@ export function getNextPortfolioIndex(currentIndex, total, direction) {
   return (currentIndex - 1 + total) % total;
 }
 
-export function mapProjectToService(item) {
-  if (!item) return 'Web Development';
-  if (item.platform.includes('Shopify')) return 'Shopify';
-  if (item.platform.includes('WordPress')) return 'WordPress';
-  if (item.platform.includes('Wix')) return 'Wix';
-  if (item.platform.includes('Digital Marketing')) return 'Digital Marketing';
-  if (item.category === 'Web Design') return 'Web Design';
-  return 'Web Development';
+const SERVICE_ID_FALLBACK_TITLES = {
+  shopify: 'Shopify',
+  wordpress: 'WordPress',
+  wix: 'Wix',
+  'digital-marketing': 'Digital Marketing',
+  'web-design': 'Web Design',
+  'web-development': 'Web Development',
+};
+
+export function mapProjectToService(item, serviceItems = null) {
+  let serviceId = 'web-development';
+  if (item) {
+    const platform = String(item.platform ?? '');
+    const category = String(item.category ?? '');
+    if (platform.includes('Shopify') || platform.includes('শপিফাই')) {
+      serviceId = 'shopify';
+    } else if (platform.includes('WordPress') || platform.includes('ওয়ার্ডপ্রেস')) {
+      serviceId = 'wordpress';
+    } else if (platform.includes('Wix') || platform.includes('উইক্স')) {
+      serviceId = 'wix';
+    } else if (platform.includes('Digital Marketing') || platform.includes('ডিজিটাল মার্কেটিং')) {
+      serviceId = 'digital-marketing';
+    } else if (category === 'Web Design' || category === 'ওয়েব ডিজাইন') {
+      serviceId = 'web-design';
+    }
+  }
+
+  if (Array.isArray(serviceItems) && serviceItems.length > 0) {
+    const match = serviceItems.find((srv) => srv.id === serviceId);
+    if (match?.title) return match.title;
+  }
+
+  return SERVICE_ID_FALLBACK_TITLES[serviceId] || 'Web Development';
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function validateInquiryForm(data) {
+const DEFAULT_VALIDATION_MESSAGES = {
+  nameRequired: 'Please enter your name (at least 2 characters).',
+  nameTooLong: 'Name must be 120 characters or fewer.',
+  emailInvalid: 'Please enter a valid business or personal email address.',
+  emailTooLong: 'Email address must be 160 characters or fewer.',
+  serviceRequired: 'Please select the service you need.',
+  briefRequired: 'Please share a short project brief (at least 15 characters).',
+  briefTooLong: 'Project brief must be 2,000 characters or fewer.',
+};
+
+export function validateInquiryForm(data, messages = null) {
+  const m = { ...DEFAULT_VALIDATION_MESSAGES, ...(messages || {}) };
   const errors = {};
   const name = (data.name ?? '').trim();
   const email = (data.email ?? '').trim();
@@ -193,22 +229,22 @@ export function validateInquiryForm(data) {
   const brief = (data.brief ?? '').trim();
 
   if (!name || name.length < 2) {
-    errors.name = 'Please enter your name (at least 2 characters).';
+    errors.name = m.nameRequired;
   } else if (name.length > 120) {
-    errors.name = 'Name must be 120 characters or fewer.';
+    errors.name = m.nameTooLong;
   }
   if (!email || !EMAIL_REGEX.test(email)) {
-    errors.email = 'Please enter a valid business or personal email address.';
+    errors.email = m.emailInvalid;
   } else if (email.length > 160) {
-    errors.email = 'Email address must be 160 characters or fewer.';
+    errors.email = m.emailTooLong;
   }
   if (!service || service.length < 2 || service.length > 80) {
-    errors.service = 'Please select the service you need.';
+    errors.service = m.serviceRequired;
   }
   if (!brief || brief.length < 15) {
-    errors.brief = 'Please share a short project brief (at least 15 characters).';
+    errors.brief = m.briefRequired;
   } else if (brief.length > 2000) {
-    errors.brief = 'Project brief must be 2,000 characters or fewer.';
+    errors.brief = m.briefTooLong;
   }
 
   return errors;

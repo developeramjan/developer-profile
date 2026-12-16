@@ -7,6 +7,12 @@ import {
 } from './logic.js';
 import { DEFAULT_SITE_CONTENT, cloneContent } from './contentModel.js';
 import {
+  BANGLA_SITE_CONTENT,
+  getUiStrings,
+  normalizeLanguage,
+  toBanglaDigits,
+} from './contentBn.js';
+import {
   escapeHtml,
   getProjectMediaMarkup,
   renderAboutSection,
@@ -18,14 +24,39 @@ import {
   renderSiteMeta,
   renderSkillsSection,
   renderTestimonialsSection,
+  renderUiChrome,
 } from './renderer.js';
 
 const INQUIRIES_STORAGE_KEY = 'ramjan_business_inquiries_v2';
+const LANG_STORAGE_KEY = 'ramjan_site_lang_v1';
 
-const siteContent = cloneContent(DEFAULT_SITE_CONTENT);
+function detectInitialLanguage() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang');
+    if (urlLang) {
+      const normalized = normalizeLanguage(urlLang);
+      window.localStorage.setItem(LANG_STORAGE_KEY, normalized);
+      return normalized;
+    }
+    const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored) {
+      return normalizeLanguage(stored);
+    }
+  } catch {
+    // Ignore storage/URL access errors
+  }
+  return 'en';
+}
 
-let activeSkillCategory = 'All';
-let activePortfolioCategory = 'All';
+function getContentForLanguage(lang) {
+  return cloneContent(lang === 'bn' ? BANGLA_SITE_CONTENT : DEFAULT_SITE_CONTENT);
+}
+
+let currentLang = detectInitialLanguage();
+let siteContent = getContentForLanguage(currentLang);
+let activeSkillCategory = getUiStrings(currentLang).allFilter;
+let activePortfolioCategory = getUiStrings(currentLang).allFilter;
 let visiblePortfolio = [...siteContent.portfolio.items];
 let activeModalIndex = null;
 let savedInquiries = loadSavedInquiries();
@@ -50,31 +81,43 @@ function saveInquiries(list) {
 }
 
 /* ==========================================================================
-   Render All Sections From Live Content Model
+   Render All Sections & UI Chrome For Active Language
    ========================================================================== */
 function renderAllSections() {
+  document.documentElement.lang = currentLang;
   renderSiteMeta(siteContent.site);
-  renderHeroSection(siteContent.hero, siteContent.contact);
+  renderUiChrome(currentLang);
+  renderHeroSection(siteContent.hero, siteContent.contact, currentLang);
   renderAboutSection(siteContent.about, siteContent.contact);
-  renderServicesSection(siteContent.services, selectServiceAndScroll);
-  renderSkillsSection(siteContent.skills, activeSkillCategory, (nextCategory) => {
-    activeSkillCategory = nextCategory;
-    renderSkillsSection(siteContent.skills, activeSkillCategory, handleSkillCategorySelect);
-  });
+  renderServicesSection(siteContent.services, selectServiceAndScroll, currentLang);
+  renderSkillsSection(
+    siteContent.skills,
+    activeSkillCategory,
+    handleSkillCategorySelect,
+    currentLang
+  );
   visiblePortfolio = renderPortfolioSection(
     siteContent.portfolio,
     activePortfolioCategory,
     handlePortfolioCategorySelect,
-    openModal
+    openModal,
+    currentLang
   );
   renderExperienceSection(siteContent.experience);
   renderTestimonialsSection(siteContent.testimonials);
   renderContactAndFooter(siteContent.contact);
+  renderSavedInquiries();
+  updateLiveClock();
 }
 
 function handleSkillCategorySelect(nextCategory) {
   activeSkillCategory = nextCategory;
-  renderSkillsSection(siteContent.skills, activeSkillCategory, handleSkillCategorySelect);
+  renderSkillsSection(
+    siteContent.skills,
+    activeSkillCategory,
+    handleSkillCategorySelect,
+    currentLang
+  );
 }
 
 function handlePortfolioCategorySelect(nextCategory) {
@@ -84,30 +127,78 @@ function handlePortfolioCategorySelect(nextCategory) {
     siteContent.portfolio,
     activePortfolioCategory,
     handlePortfolioCategorySelect,
-    openModal
+    openModal,
+    currentLang
   );
 }
 
+function setLanguage(nextLang) {
+  const normalized = normalizeLanguage(nextLang);
+  if (normalized === currentLang && document.documentElement.lang === normalized) {
+    return;
+  }
+
+  currentLang = normalized;
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage limits
+  }
+
+  const ui = getUiStrings(currentLang);
+  siteContent = getContentForLanguage(currentLang);
+  activeSkillCategory = ui.allFilter;
+  activePortfolioCategory = ui.allFilter;
+
+  // Clear stale validation messages from previous language
+  setFieldError('inquiry-name', 'error-name', '');
+  setFieldError('inquiry-email', 'error-email', '');
+  setFieldError('inquiry-brief', 'error-brief', '');
+
+  renderAllSections();
+  if (activeModalIndex !== null) {
+    renderModalContent();
+  }
+}
+
+function initLanguageSwitcher() {
+  document.querySelectorAll('#lang-switcher [data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetLang = btn.getAttribute('data-lang');
+      if (targetLang) {
+        setLanguage(targetLang);
+      }
+    });
+  });
+}
+
 /* ==========================================================================
-   1. Live Studio Clock (dynamically uses hero.timezone)
+   1. Live Studio Clock (dynamically uses hero.timezone & active language)
    ========================================================================== */
-function initLiveClock() {
+function updateLiveClock() {
   const clockEl = document.getElementById('studio-clock');
   if (!clockEl) return;
 
-  const update = () => {
-    const tz = siteContent.hero?.timezone || 'Asia/Dhaka';
-    try {
-      const formatted = formatLiveClock(new Date(), tz);
-      clockEl.textContent = formatted.full;
-    } catch {
-      const formatted = formatLiveClock(new Date(), 'Asia/Dhaka');
-      clockEl.textContent = formatted.full;
-    }
-  };
+  const tz = siteContent.hero?.timezone || 'Asia/Dhaka';
+  let formatted;
+  try {
+    formatted = formatLiveClock(new Date(), tz);
+  } catch {
+    formatted = formatLiveClock(new Date(), 'Asia/Dhaka');
+  }
 
-  update();
-  window.setInterval(update, 1000);
+  if (currentLang === 'bn') {
+    const ui = getUiStrings('bn');
+    const meridiem = ui.clockMeridiem[formatted.meridiem] || formatted.meridiem;
+    clockEl.textContent = `${toBanglaDigits(formatted.time)} ${meridiem}`;
+  } else {
+    clockEl.textContent = formatted.full;
+  }
+}
+
+function initLiveClock() {
+  updateLiveClock();
+  window.setInterval(updateLiveClock, 1000);
 }
 
 /* ==========================================================================
@@ -129,17 +220,19 @@ function initNavigation() {
 
   if (menuBtn && mobileNav) {
     menuBtn.addEventListener('click', () => {
+      const ui = getUiStrings(currentLang);
       const nextOpen = !mobileNav.classList.contains('is-open');
       mobileNav.classList.toggle('is-open', nextOpen);
       menuBtn.setAttribute('aria-expanded', String(nextOpen));
-      menuBtn.setAttribute('aria-label', nextOpen ? 'Close navigation menu' : 'Open navigation menu');
+      menuBtn.setAttribute('aria-label', nextOpen ? ui.menuCloseAria : ui.menuOpenAria);
     });
 
     mobileNav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
+        const ui = getUiStrings(currentLang);
         mobileNav.classList.remove('is-open');
         menuBtn.setAttribute('aria-expanded', 'false');
-        menuBtn.setAttribute('aria-label', 'Open navigation menu');
+        menuBtn.setAttribute('aria-label', ui.menuOpenAria);
       });
     });
   }
@@ -171,13 +264,13 @@ function initNavigation() {
 }
 
 /* ==========================================================================
-   3. Copy Email Buttons (Reads Current Editable Email)
+   3. Copy Email Buttons (Localized Feedback)
    ========================================================================== */
 function initCopyButtons() {
   document.querySelectorAll('[data-copy-email]').forEach((btn) => {
     btn.addEventListener('click', async () => {
+      const ui = getUiStrings(currentLang);
       const labelSpan = btn.querySelector('[data-copy-label]');
-      const originalText = btn.getAttribute('data-default-label') || 'Copy Email';
       const currentEmail = siteContent.contact?.email || DEFAULT_SITE_CONTENT.contact.email;
 
       try {
@@ -187,11 +280,12 @@ function initCopyButtons() {
       }
 
       btn.classList.add('is-copied');
-      if (labelSpan) labelSpan.textContent = 'Email Copied';
+      if (labelSpan) labelSpan.textContent = ui.aboutLabels.copied;
 
       window.setTimeout(() => {
         btn.classList.remove('is-copied');
-        if (labelSpan) labelSpan.textContent = originalText;
+        const activeDefault = btn.getAttribute('data-default-label') || ui.aboutLabels.copyEmail;
+        if (labelSpan) labelSpan.textContent = activeDefault;
       }, 2400);
     });
   });
@@ -228,6 +322,7 @@ function renderModalContent() {
   const item = visiblePortfolio[activeModalIndex];
   if (!item) return;
 
+  const ui = getUiStrings(currentLang);
   const kicker = document.getElementById('modal-kicker');
   const title = document.getElementById('modal-title');
   const media = document.getElementById('modal-media');
@@ -249,7 +344,9 @@ function renderModalContent() {
   if (challenge) challenge.textContent = item.challenge;
   if (solution) solution.textContent = item.solution;
   if (deliverables) {
-    deliverables.innerHTML = `<strong>Deliverables:</strong> ${escapeHtml((item.deliverables || []).join(' · '))}`;
+    deliverables.innerHTML = `<strong>${escapeHtml(ui.modal.deliverablesLabel)}</strong> ${escapeHtml(
+      (item.deliverables || []).join(' · ')
+    )}`;
   }
 
   const showArrows = visiblePortfolio.length > 1;
@@ -310,7 +407,7 @@ function initModalControls() {
   if (similarBtn) {
     similarBtn.addEventListener('click', () => {
       const item = activeModalIndex !== null ? visiblePortfolio[activeModalIndex] : null;
-      const service = mapProjectToService(item);
+      const service = mapProjectToService(item, siteContent.services?.items);
       closeModal();
       selectServiceAndScroll(service);
     });
@@ -331,7 +428,7 @@ function initModalControls() {
 }
 
 /* ==========================================================================
-   6. Validated Business Inquiry Form (Cloud Firestore + Local History)
+   6. Validated Business Inquiry Form (Local History + Localized Copy)
    ========================================================================== */
 function renderSavedInquiries() {
   const box = document.getElementById('saved-inquiries-box');
@@ -344,8 +441,9 @@ function renderSavedInquiries() {
     return;
   }
 
+  const ui = getUiStrings(currentLang);
   box.hidden = false;
-  title.textContent = `Your Saved Project Inquiries (${savedInquiries.length})`;
+  title.textContent = ui.contactLabels.savedTitle(savedInquiries.length);
   list.innerHTML = savedInquiries
     .map(
       (inq) => `
@@ -388,6 +486,7 @@ function initContactForm() {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const ui = getUiStrings(currentLang);
 
     const data = {
       name: nameInput instanceof HTMLInputElement ? nameInput.value : '',
@@ -397,7 +496,7 @@ function initContactForm() {
       brief: briefInput instanceof HTMLTextAreaElement ? briefInput.value : '',
     };
 
-    const errors = validateInquiryForm(data);
+    const errors = validateInquiryForm(data, ui.validation);
     setFieldError('inquiry-name', 'error-name', errors.name);
     setFieldError('inquiry-email', 'error-email', errors.email);
     setFieldError('inquiry-brief', 'error-brief', errors.brief);
@@ -411,11 +510,10 @@ function initContactForm() {
       name: data.name.trim().slice(0, 120),
       email: data.email.trim().slice(0, 160),
       service: data.service.trim().slice(0, 80),
-      budget: (data.budget || 'Custom Budget').trim().slice(0, 120),
+      budget: (data.budget || ui.customBudgetFallback).trim().slice(0, 120),
       brief: data.brief.trim().slice(0, 2000),
     };
 
-    // Save inquiry locally for immediate reference
     savedInquiries = [record, ...savedInquiries].slice(0, 5);
     saveInquiries(savedInquiries);
     renderSavedInquiries();
@@ -430,7 +528,12 @@ function initContactForm() {
     const mailLink = document.getElementById('confirm-email-link');
 
     if (copyEl) {
-      copyEl.innerHTML = `Thank you, <strong>${escapeHtml(record.name)}</strong>. Your brief for <strong>${escapeHtml(record.service)}</strong> has been recorded under reference <span class="tabular" style="font-family:var(--font-mono);font-weight:600">${escapeHtml(record.id)}</span>. Expect a direct reply at <strong>${escapeHtml(record.email)}</strong>.`;
+      copyEl.innerHTML = ui.contactLabels.confirmCopy(
+        escapeHtml(record.name),
+        escapeHtml(record.service),
+        escapeHtml(record.id),
+        escapeHtml(record.email)
+      );
     }
     if (srvEl) srvEl.textContent = record.service;
     if (bdgEl) bdgEl.textContent = record.budget;
@@ -459,26 +562,16 @@ function initContactForm() {
 }
 
 /* ==========================================================================
-   7. Footer Copyright Year
-   ========================================================================== */
-function initFooterYear() {
-  const yearEl = document.getElementById('copyright-year');
-  if (yearEl) {
-    yearEl.textContent = String(new Date().getFullYear());
-  }
-}
-
-/* ==========================================================================
    Boot Application
    ========================================================================== */
 function boot() {
   renderAllSections();
+  initLanguageSwitcher();
   initLiveClock();
   initNavigation();
   initCopyButtons();
   initModalControls();
   initContactForm();
-  initFooterYear();
 }
 
 if (document.readyState === 'loading') {
