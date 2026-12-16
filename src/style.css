@@ -1362,8 +1362,12 @@ p {
 .experience-grid {
   margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 22px;
+}
+
+.experience-grid > .exp-card:first-child:nth-last-child(odd) {
+  grid-column: span 2;
 }
 
 .exp-card {
@@ -1915,6 +1919,10 @@ p {
 
   .experience-grid {
     grid-template-columns: 1fr;
+  }
+
+  .experience-grid > .exp-card:first-child:nth-last-child(odd) {
+    grid-column: span 1;
   }
 }
 

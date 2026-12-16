@@ -355,6 +355,21 @@ export const DEFAULT_SITE_CONTENT = {
       'Formal web engineering and digital marketing certification backed by hands-on delivery for international and local businesses.',
     items: [
       {
+        id: 'bcti-sicip-bacco-lead-trainer',
+        meta: '22 September 2026 — Present · SICIP–BACCO Program · Khulna',
+        organization: 'Bangladesh Computer and Technical Institute, Khulna',
+        url: '',
+        role: 'Lead Trainer — AI-Driven Freelancers',
+        summary:
+          'Leading hands-on AI-driven freelancing training under the Skills for Industry Competitiveness and Innovation Program (SICIP), organized in partnership with the Bangladesh Association of Contact Center & Outsourcing (BACCO).',
+        highlights: [
+          'Mentoring aspiring freelancers on practical AI workflows, global client communication, digital service delivery, and marketplace readiness.',
+          'Campus Address: 43/44 Israque Plaza, Sonali Bank 4th Floor (bKash Customer Care Building), Shibbari More, Khulna Sadar, Khulna 9100.',
+        ],
+        certLabel: '',
+        certUrl: '',
+      },
+      {
         id: 'freelance-practice',
         meta: '2023 — Present · Khulna, Bangladesh · Remote Worldwide',
         organization: 'Independent Freelance Practice',
@@ -365,6 +380,21 @@ export const DEFAULT_SITE_CONTENT = {
         highlights: [
           'Delivering sub-2-second responsive websites tailored for mobile shoppers and search visibility.',
           'Handling end-to-end execution from layout design to launch, speed tuning, and client handoff.',
+        ],
+        certLabel: '',
+        certUrl: '',
+      },
+      {
+        id: 'bcti-asset-trainer',
+        meta: '14 July 2024 — 30 June 2026 · ASSET Project · NSDA Certified · Khulna',
+        organization: 'Bangladesh Computer and Technical Institute, Khulna',
+        url: '',
+        role: 'Internal Trainer — IT Support Service (Level 3, NSDA Certified)',
+        summary:
+          'Delivering competency-based IT Support Service (Level 3) training under the Accelerating and Strengthening Skills for Economic Transformation (ASSET) project in Khulna.',
+        highlights: [
+          'Total Trained: 168 trainees across 7 batches (24 trainees per batch) with practical lab supervision and NSDA Level 3 assessment preparation.',
+          'Campus Address: 43/44 Israque Plaza, Sonali Bank 4th Floor (bKash Customer Care Building), Shibbari More, Khulna Sadar, Khulna 9100.',
         ],
         certLabel: '',
         certUrl: '',
