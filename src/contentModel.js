@@ -29,7 +29,7 @@ export const SECTION_LABELS = {
  */
 export const DEFAULT_SITE_CONTENT = {
   site: {
-    brandWordmark: 'Ramjan Islam',
+    brandWordmark: 'SAYED RAMJAN ISLAM',
     fullName: 'Sayed Ramjan Islam',
     metaAuthor: 'sayedramjanislam',
     siteTitle: 'Sayed Ramjan Islam — Freelance Web Designer & Developer in Bangladesh',
